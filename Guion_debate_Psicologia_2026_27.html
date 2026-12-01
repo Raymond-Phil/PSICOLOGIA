@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<!--
+  Debatir para pensar · Departamento de Psicología
+  Versión con PANEL DE CONTROL DEL DEBATE en el apartado 04.
+  · Guarda este archivo como «Guion_debate_Psicologia.html» y ábrelo en cualquier navegador.
+  · El panel (fecha, tema, turnos, casillas «Realizada», cronómetro, notas y media de grupo)
+    se guarda automáticamente en este navegador (localStorage) y puede exportarse a CSV o imprimirse.
+  · Admite equipos de 2, 3 o 4 integrantes por lado, con tamaños iguales o distintos. El orden de turnos se reajusta automáticamente.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debatir para pensar · Psicología · El Gran Debate</title>
+<meta name="description" content="Guion de actividad de debate sobre teorías de la personalidad para Psicología de Bachillerato con panel de control en directo: fases, tiempos, notas y media de grupo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ SISTEMA DE COLOR ============ */
+:root{
+  --paper:#f5efe3; --paper2:#ece3d0; --card:#fffdf6;
+  --ink:#1e1c33; --ink2:#4c4866; --line:#d9cfba;
+  --indigo:#312e81; --indigo2:#4338ca;
+  --blue:#2f54eb; --blue2:#1d39c4; --blueSoft:#e3e9ff;
+  --red:#e0243f; --red2:#b3122e; --redSoft:#ffe4e8;
+  --amber:#f5a524; --amberSoft:#fff1d6;
+  --green:#1f9d55; --greenSoft:#dff3e6;
+  --night:#141327; --night2:#1d1b38; --night3:#26244a; --nightLine:#4a4780;
+  --cream:#f3ecdc; --cream2:#b9b4d6;
+  --nav:66px; --rad:16px;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+::selection{background:var(--blueSoft);color:var(--indigo)}
+*{scrollbar-width:thin;scrollbar-color:var(--indigo) rgba(49,46,129,.12)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(49,46,129,.10);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--indigo),var(--blue));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--blue),var(--red));background-clip:padding-box}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+img{max-width:100%}
+a{color:var(--blue2)}
+b,strong{font-weight:700}
+
+/* grano de papel */
+.grain{position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ============ NAV ============ */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:1000;display:flex;align-items:center;gap:14px;
+  padding:0 clamp(12px,3vw,28px);background:rgba(245,239,227,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex-shrink:0}
+.brand .logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(135deg,var(--blue),var(--indigo) 55%,var(--red));color:#fff;box-shadow:0 4px 14px rgba(49,46,129,.35)}
+.brand .bt{font-family:var(--serif);font-weight:900;font-size:1.02rem;line-height:1.1}
+.brand .bs{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;flex:1;padding:6px 2px;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{white-space:nowrap;text-decoration:none;color:var(--ink2);font-size:.8rem;font-weight:600;
+  padding:7px 11px;border-radius:99px;transition:.2s}
+.navlinks a:hover{background:var(--blueSoft);color:var(--indigo)}
+.navlinks a.active{background:var(--ink);color:var(--cream)}
+.navprint{flex-shrink:0;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:99px;
+  padding:8px 14px;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s;font-family:var(--sans)}
+.navprint:hover{background:var(--ink);color:var(--cream);transform:translateY(-1px)}
+
+/* ============ HERO ============ */
+.hero{position:relative;min-height:94vh;display:flex;align-items:center;background:var(--night);color:var(--cream);
+  overflow:hidden;padding:calc(var(--nav) + 48px) clamp(18px,5vw,64px) 90px}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none;will-change:transform}
+.orb.b{width:56vw;height:56vw;left:-14vw;top:-18vw;background:radial-gradient(circle,var(--blue),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.orb.r{width:52vw;height:52vw;right:-16vw;bottom:-20vw;background:radial-gradient(circle,var(--red),transparent 65%);animation:drift2 30s ease-in-out infinite alternate}
+.orb.i{width:40vw;height:40vw;left:32vw;bottom:-24vw;background:radial-gradient(circle,var(--indigo2),transparent 65%);animation:drift1 34s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(1.08)}}
+.hero::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(243,236,220,.035) 46px 47px);pointer-events:none}
+.hero-in{position:relative;z-index:2;max-width:1180px;margin:0 auto;width:100%;display:grid;grid-template-columns:1.35fr .9fr;gap:clamp(24px,4vw,64px);align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream);border:1px solid rgba(243,236,220,.35);border-radius:99px;padding:8px 16px;background:rgba(243,236,220,.06)}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(2.9rem,7.2vw,5.6rem);line-height:1.02;margin:26px 0 20px;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;font-weight:600;background:linear-gradient(100deg,#7d97ff 5%,#c86bff 45%,#ff5d73 90%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.hero .sub{max-width:56ch;color:var(--cream2);font-size:clamp(1rem,1.4vw,1.15rem)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.chip{font-size:.8rem;font-weight:700;padding:9px 15px;border-radius:99px;border:1px solid rgba(243,236,220,.28);background:rgba(243,236,220,.07)}
+.chip.ca{border-color:rgba(125,151,255,.6);color:#aebfff}
+.chip.cr{border-color:rgba(255,93,115,.6);color:#ffb3be}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:99px;padding:13px 24px;font-weight:800;font-size:.92rem;
+  text-decoration:none;cursor:pointer;border:none;font-family:var(--sans);transition:.22s}
+.btn-p{background:linear-gradient(100deg,var(--blue),var(--indigo2) 55%,var(--red));color:#fff;box-shadow:0 10px 30px rgba(47,84,235,.4)}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(224,36,63,.45)}
+.btn-g{background:transparent;color:var(--cream);border:1.5px solid rgba(243,236,220,.45)}
+.btn-g:hover{background:rgba(243,236,220,.12);transform:translateY(-3px)}
+.hero-cards{position:relative;display:flex;flex-direction:column;gap:22px}
+.speech{position:relative;border-radius:18px;padding:22px 22px 18px;max-width:340px;backdrop-filter:blur(6px);
+  animation:floaty 7s ease-in-out infinite}
+.speech::after{content:"";position:absolute;bottom:-11px;width:22px;height:22px;transform:rotate(45deg);border-radius:3px}
+.speech.sa{align-self:flex-start;background:rgba(47,84,235,.16);border:1px solid rgba(125,151,255,.5);transform:rotate(-2deg)}
+.speech.sa::after{left:34px;background:rgba(47,84,235,.28);border-right:1px solid rgba(125,151,255,.5);border-bottom:1px solid rgba(125,151,255,.5)}
+.speech.sb{align-self:flex-end;background:rgba(224,36,63,.15);border:1px solid rgba(255,93,115,.5);transform:rotate(2deg);animation-delay:-3.5s}
+.speech.sb::after{right:34px;background:rgba(224,36,63,.26);border-right:1px solid rgba(255,93,115,.5);border-bottom:1px solid rgba(255,93,115,.5)}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.speech .tag{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.speech.sa .tag{color:#aebfff}.speech.sb .tag{color:#ffb3be}
+.speech p{font-family:var(--serif);font-style:italic;font-size:1.06rem;line-height:1.45;color:var(--cream)}
+.scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;color:var(--cream2);font-size:1.3rem;animation:hint 2s ease-in-out infinite;text-decoration:none}
+@keyframes hint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,9px)}}
+.stage{opacity:0;transform:translateY(26px);animation:stage .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes stage{to{opacity:1;transform:none}}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}.d6{animation-delay:.85s}
+
+/* ============ SECCIONES ============ */
+main{position:relative;z-index:1}
+section{padding:clamp(56px,8vw,104px) clamp(18px,5vw,64px);scroll-margin-top:calc(var(--nav) + 14px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--paper2)}
+.shead{position:relative;margin-bottom:clamp(28px,4vw,48px)}
+.shead .ghost{position:absolute;right:0;top:-34px;font-family:var(--serif);font-weight:900;font-size:clamp(5rem,12vw,9rem);
+  line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--line);pointer-events:none;user-select:none}
+.shead .kick{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--indigo2);display:flex;align-items:center;gap:10px}
+.shead .kick::before{content:"";width:34px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--red))}
+.shead h2{font-family:var(--serif);font-weight:900;font-size:clamp(1.9rem,4vw,3rem);line-height:1.1;margin:12px 0 10px;max-width:22ch}
+.shead .lead{color:var(--ink2);max-width:70ch;font-size:1.02rem}
+h3{font-family:var(--serif);font-weight:700;font-size:1.3rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:clamp(18px,2.6vw,28px);
+  box-shadow:0 2px 6px rgba(30,28,51,.05)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.note{border-left:4px solid var(--indigo2);background:var(--blueSoft);border-radius:0 12px 12px 0;padding:14px 18px;font-size:.92rem;color:var(--indigo);margin-top:20px}
+.note.warn{border-color:var(--amber);background:var(--amberSoft);color:#7a4d05}
+.note.ok{border-color:var(--green);background:var(--greenSoft);color:#14532d}
+.goldrule{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(120deg,var(--amberSoft),#ffe9f0);
+  border:1px solid #ecc98a;border-radius:var(--rad);padding:20px 22px;margin-top:22px}
+.goldrule .ic{font-size:1.7rem;line-height:1}
+.goldrule b{color:#7a4d05}
+ul.ticks{list-style:none;display:grid;gap:10px}
+ul.ticks li{position:relative;padding-left:30px}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  font-size:.72rem;font-weight:900;background:var(--greenSoft);color:var(--green)}
+ul.plain{list-style:none;display:grid;gap:10px}
+ul.plain li{position:relative;padding-left:24px}
+ul.plain li::before{content:"◆";position:absolute;left:0;top:2px;font-size:.6rem;color:var(--indigo2)}
+ul.bad li::before{content:"✕";color:var(--red);font-size:.8rem;font-weight:900}
+.quote{position:relative;font-family:var(--serif);font-style:italic;font-size:clamp(1.05rem,1.8vw,1.3rem);line-height:1.5;
+  padding:20px 24px 20px 58px;border-left:5px solid;border-image:linear-gradient(180deg,var(--blue),var(--red)) 1;
+  background:var(--card);border-radius:0 var(--rad) var(--rad) 0;color:var(--ink)}
+.quote::before{content:"“";position:absolute;left:16px;top:2px;font-size:3.4rem;font-style:normal;color:var(--indigo2);opacity:.5}
+.quote .who{display:block;font-family:var(--sans);font-style:normal;font-size:.78rem;font-weight:700;color:var(--ink2);margin-top:10px}
+
+/* mapa */
+.mapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:var(--rad);padding:20px;transition:.25s;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,var(--blue),var(--red));opacity:0;transition:.25s}
+.tile:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(30,28,51,.14);border-color:var(--indigo2)}
+.tile:hover::before{opacity:1}
+.tile .num{font-size:.7rem;font-weight:800;letter-spacing:.14em;color:var(--indigo2)}
+.tile .em{font-size:1.9rem;display:block;margin:8px 0}
+.tile .tt{font-weight:700;font-size:.95rem;line-height:1.35}
+.tile .ar{position:absolute;right:16px;bottom:14px;color:var(--indigo2);transition:.25s}
+.tile:hover .ar{transform:translateX(5px)}
+
+/* pasos y métodos */
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:20px}
+.step .sn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#fff;margin-bottom:12px;
+  background:linear-gradient(135deg,var(--indigo),var(--blue))}
+.step h4{font-family:var(--serif);font-size:1.08rem;margin-bottom:6px}
+.step p{font-size:.9rem;color:var(--ink2)}
+.method{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.method.three{grid-template-columns:repeat(3,1fr)}
+.mcard{border-radius:var(--rad);padding:18px;border:1px solid var(--line);background:var(--card);transition:.25s}
+.mcard:hover{transform:translateY(-4px)}
+.mcard .L{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:1.5rem;color:#fff;margin-bottom:10px}
+.mcard.arei .L{background:linear-gradient(135deg,var(--blue),var(--indigo))}
+.mcard.ice .L{background:linear-gradient(135deg,var(--red),#8a1e63)}
+.mcard.arei:hover{border-color:var(--blue);box-shadow:0 12px 26px rgba(47,84,235,.18)}
+.mcard.ice:hover{border-color:var(--red);box-shadow:0 12px 26px rgba(224,36,63,.18)}
+.mcard h4{font-size:1rem;margin-bottom:4px}
+.mcard p{font-size:.86rem;color:var(--ink2)}
+.mlabel{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 12px}
+.mlabel.a{color:var(--blue2)}.mlabel.i{color:var(--red2)}
+
+/* tablas claras */
+.tblwrap{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--line);background:var(--card);box-shadow:0 2px 6px rgba(30,28,51,.05)}
+table.doc{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
+table.doc th{background:var(--ink);color:var(--cream);text-align:left;padding:13px 16px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+table.doc td{padding:13px 16px;border-top:1px solid var(--line);vertical-align:top}
+table.doc tbody tr:nth-child(even){background:#faf5ea}
+table.doc tbody tr:hover{background:var(--blueSoft)}
+table.doc td:first-child{font-weight:700}
+.lv{display:inline-block;border-radius:99px;padding:3px 11px;font-size:.72rem;font-weight:800}
+.lv1{background:#e8e5df;color:#5b574c}.lv2{background:var(--amberSoft);color:#7a4d05}
+.lv3{background:var(--blueSoft);color:var(--blue2)}.lv4{background:var(--greenSoft);color:#14532d}
+.pillrow{display:flex;flex-wrap:wrap;gap:10px}
+.mpill{border:1.5px dashed var(--indigo2);color:var(--indigo);border-radius:99px;padding:9px 16px;font-size:.88rem;font-weight:600;background:var(--card)}
+
+/* ============ PANEL DEL DEBATE (oscuro) ============ */
+.debate-band{background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%)}
+.tracker{position:relative;margin:34px 0 10px;background:linear-gradient(160deg,var(--night2),var(--night) 70%);
+  border:1px solid var(--nightLine);border-radius:22px;color:var(--cream);overflow:hidden;
+  box-shadow:0 30px 70px rgba(20,19,39,.45);scroll-margin-top:calc(var(--nav) + 14px)}
+.tracker::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(600px 220px at 8% 0%,rgba(47,84,235,.28),transparent 60%),
+             radial-gradient(600px 220px at 94% 0%,rgba(224,36,63,.26),transparent 60%)}
+.tracker>*{position:relative;z-index:1}
+.tr-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:22px clamp(16px,3vw,28px) 6px}
+.tr-title{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px}
+.tr-title h3{font-family:var(--serif);font-size:clamp(1.3rem,2.4vw,1.7rem);margin:0;color:var(--cream)}
+.tr-title .live-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(31,157,85,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(31,157,85,0)}100%{box-shadow:0 0 0 0 rgba(31,157,85,0)}}
+.tr-title small{color:var(--cream2);font-size:.8rem}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cream2)}
+.fld.grow{flex:1;min-width:240px}
+.tracker input[type=text],.tracker input[type=date],.tracker input[type=number],.tracker select{
+  background:var(--night3);border:1px solid var(--nightLine);color:var(--cream);border-radius:10px;
+  padding:10px 12px;font-family:var(--sans);font-size:.92rem;transition:.2s;color-scheme:dark}
+.tracker input:hover,.tracker select:hover{border-color:#6c68a8}
+.tracker input:focus,.tracker select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,165,36,.25)}
+.tracker input::placeholder{color:#8f8bb5}
+.tr-controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;padding:14px clamp(16px,3vw,28px);border-bottom:1px solid rgba(243,236,220,.12)}
+.seg{display:inline-flex;background:var(--night3);border:1px solid var(--nightLine);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;color:var(--cream2);font-weight:800;font-size:.9rem;border-radius:8px;
+  padding:8px 16px;cursor:pointer;transition:.18s;font-family:var(--sans)}
+.seg button:hover{color:var(--cream)}
+.seg.segA button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(47,84,235,.5)}
+.seg.segB button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(224,36,63,.5)}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl>label{font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cream2)}
+.ctl .inline{display:flex;align-items:center;gap:8px}
+.ctl select{padding:9px 10px}
+.ctl .u{font-size:.8rem;color:var(--cream2)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.tbtn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.82rem;
+  cursor:pointer;border:1px solid var(--nightLine);background:var(--night3);color:var(--cream);transition:.2s;font-family:var(--sans)}
+.tbtn:hover{border-color:var(--cream2);transform:translateY(-2px)}
+.tbtn.danger:hover{border-color:var(--red);color:#ffb3be}
+.tbtn[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.tr-hint{padding:10px clamp(16px,3vw,28px);font-size:.78rem;color:var(--cream2)}
+.tr-hint b{color:var(--cream)}
+
+/* estado / cronómetro */
+.tr-status{display:grid;grid-template-columns:1fr auto;gap:8px 26px;align-items:center;margin:6px clamp(16px,3vw,28px) 0;
+  background:rgba(243,236,220,.05);border:1px solid rgba(243,236,220,.14);border-radius:16px;padding:16px 20px;transition:.3s}
+.tr-status.complete{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,157,85,.2),0 0 40px rgba(31,157,85,.15)}
+.now .nl{font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--cream2)}
+.now .nv{font-family:var(--serif);font-weight:700;font-size:clamp(1.1rem,2.2vw,1.5rem);line-height:1.25;margin-top:2px}
+.now .nv .tb{font-size:.7rem;font-family:var(--sans);font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:3px 10px;vertical-align:middle;margin-right:8px}
+.tb.a{background:rgba(47,84,235,.3);color:#aebfff;border:1px solid rgba(125,151,255,.6)}
+.tb.b{background:rgba(224,36,63,.28);color:#ffb3be;border:1px solid rgba(255,93,115,.6)}
+.clockbox{text-align:right}
+.clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;color:var(--cream);transition:color .3s}
+.clock.over{color:var(--amber)}
+.clock.over2{color:#ff5d73;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.clock-sub{font-size:.76rem;color:var(--cream2);margin-top:4px}
+.turnbar{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(243,236,220,.12);overflow:hidden}
+.turnbar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--indigo2));transition:width .25s linear,background .3s}
+.turnbar.over i{background:linear-gradient(90deg,var(--amber),#ff8a3d)}
+.turnbar.over2 i{background:linear-gradient(90deg,var(--red),#ff5d73)}
+.status-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sbtn{border-radius:10px;padding:10px 16px;font-weight:800;font-size:.84rem;cursor:pointer;border:1px solid var(--nightLine);
+  background:var(--night3);color:var(--cream);transition:.2s;font-family:var(--sans)}
+.sbtn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cream2)}
+.sbtn:disabled{opacity:.35;cursor:not-allowed}
+.sbtn.main{background:linear-gradient(100deg,var(--blue),var(--indigo2));border-color:transparent;color:#fff}
+.sbtn.fin{background:linear-gradient(100deg,var(--green),#157a41);border-color:transparent;color:#fff}
+.totals{margin-left:auto;font-size:.8rem;color:var(--cream2);display:flex;align-items:center;gap:10px}
+.donebar{width:120px;height:6px;border-radius:99px;background:rgba(243,236,220,.12);overflow:hidden}
+.donebar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),#4ade80);transition:width .4s}
+.dots{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding-top:4px}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid rgba(243,236,220,.35);background:transparent;cursor:pointer;padding:0;transition:.2s}
+.dot:hover{transform:scale(1.35)}
+.dot.a.done{background:var(--blue);border-color:var(--blue)}
+.dot.b.done{background:var(--red);border-color:var(--red)}
+.dot.act{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,165,36,.3);animation:pulse 1.6s infinite}
+
+/* tarjetas de equipo */
+.teamcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px clamp(16px,3vw,28px) 4px}
+.tcard{border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;border:1px solid}
+.tcard.a{background:rgba(47,84,235,.14);border-color:rgba(125,151,255,.45)}
+.tcard.b{background:rgba(224,36,63,.13);border-color:rgba(255,93,115,.45)}
+.tcard .tn{font-size:.7rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.tcard.a .tn{color:#aebfff}.tcard.b .tn{color:#ffb3be}
+.tcard .tm{font-size:.8rem;color:var(--cream2)}
+.tcard .avg{margin-left:auto;text-align:right}
+.tcard .avg small{display:block;font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--cream2)}
+.tcard .avg b{font-family:var(--mono);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.tcard.a .avg b{color:#aebfff}.tcard.b .avg b{color:#ffb3be}
+
+/* tabla del panel */
+.tr-tablewrap{margin:14px clamp(10px,2vw,22px) 22px;overflow-x:auto;border-radius:14px;border:1px solid rgba(243,236,220,.14)}
+.tr-tablewrap::-webkit-scrollbar-track{background:rgba(243,236,220,.07)}
+table.panel{width:100%;border-collapse:collapse;min-width:900px;font-size:.88rem}
+table.panel th{background:rgba(20,19,39,.85);color:var(--cream2);text-align:left;padding:11px 12px;font-size:.66rem;
+  letter-spacing:.16em;text-transform:uppercase;font-weight:800;border-bottom:1px solid rgba(243,236,220,.16);position:sticky;top:0}
+table.panel td{padding:9px 12px;border-bottom:1px solid rgba(243,236,220,.08);vertical-align:middle}
+table.panel tbody tr{transition:background .25s,opacity .25s;border-left:4px solid transparent}
+table.panel tbody tr.team-a{border-left-color:var(--blue)}
+table.panel tbody tr.team-b{border-left-color:var(--red)}
+table.panel tbody tr.kind-con{border-left-color:var(--indigo2)}
+table.panel tbody tr:hover{background:rgba(243,236,220,.05)}
+table.panel tbody tr.done{opacity:.62}
+table.panel tbody tr.done:hover{opacity:.9}
+table.panel tbody tr.active{opacity:1;background:rgba(245,165,36,.08)}
+table.panel tbody tr.active.team-a{background:rgba(47,84,235,.16);box-shadow:inset 0 0 0 1px rgba(125,151,255,.5)}
+table.panel tbody tr.active.team-b{background:rgba(224,36,63,.15);box-shadow:inset 0 0 0 1px rgba(255,93,115,.5)}
+table.panel tbody tr.over td.c-plan{color:var(--amber)}
+table.panel tbody tr.over2 td.c-plan{color:#ff5d73}
+.c-num{font-family:var(--mono);color:var(--cream2);width:38px}
+.badge{display:inline-block;font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;border-radius:99px;padding:3px 9px;margin-bottom:3px}
+.badge.a{background:rgba(47,84,235,.3);color:#aebfff;border:1px solid rgba(125,151,255,.55)}
+.badge.b{background:rgba(224,36,63,.28);color:#ffb3be;border:1px solid rgba(255,93,115,.55)}
+.fase-t{font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:7px}
+.fase-s{font-size:.72rem;color:var(--cream2)}
+.c-name input{width:170px}
+.c-done{text-align:center}
+.c-done input[type=checkbox]{width:21px;height:21px;cursor:pointer}
+tr.team-a .c-done input{accent-color:var(--blue)}
+tr.team-b .c-done input{accent-color:var(--red)}
+tr.kind-con .c-done input{accent-color:var(--indigo2)}
+.c-plan{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--cream2);white-space:nowrap}
+.c-real input{width:76px;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:center;padding:8px 6px}
+.c-real input.live{border-color:var(--amber);color:var(--amber);font-weight:700}
+.c-nota input{width:66px;text-align:center;font-family:var(--mono);padding:8px 6px}
+.c-act{white-space:nowrap;text-align:right}
+.rbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--nightLine);background:var(--night3);color:var(--cream);
+  font-size:.95rem;cursor:pointer;transition:.18s;margin-left:5px}
+.rbtn:hover{transform:translateY(-2px);border-color:var(--cream2)}
+.rbtn.play.on{background:var(--amber);border-color:var(--amber);color:var(--night)}
+.rbtn.fin:hover{background:var(--green);border-color:var(--green);color:#fff}
+.livebars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-left:6px}
+.livebars i{width:3px;background:var(--amber);border-radius:2px;animation:eq .9s ease-in-out infinite}
+.livebars i:nth-child(2){animation-delay:.2s}.livebars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+table.panel tfoot td{padding:13px 12px;background:rgba(20,19,39,.85);border-top:2px solid rgba(243,236,220,.2);font-size:.8rem}
+.mchip{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 14px;font-weight:800;font-size:.78rem;margin-right:8px}
+.mchip.a{background:rgba(47,84,235,.25);color:#aebfff;border:1px solid rgba(125,151,255,.5)}
+.mchip.b{background:rgba(224,36,63,.24);color:#ffb3be;border:1px solid rgba(255,93,115,.5)}
+.mchip b{font-family:var(--mono);font-size:1rem}
+.tr-foot{padding:0 clamp(16px,3vw,28px) 20px;font-size:.74rem;color:var(--cream2)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:3000;background:var(--ink);color:var(--cream);
+  border-radius:99px;padding:13px 24px;font-weight:700;font-size:.88rem;box-shadow:0 16px 40px rgba(20,19,39,.5);
+  opacity:0;transition:.35s cubic-bezier(.2,.7,.2,1);pointer-events:none;border:1px solid var(--nightLine);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ficha escucha */
+.sq{font-family:var(--sans);white-space:nowrap}
+.listenhead{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:.92rem;font-weight:600}
+.listenhead span{border-bottom:1.5px dotted var(--ink2);padding-bottom:2px;min-width:180px;color:var(--ink2)}
+
+/* fuentes / footer */
+.srcs{display:grid;gap:14px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px 22px;font-size:.92rem}
+footer{background:var(--night);color:var(--cream2);text-align:center;padding:52px 20px;font-size:.9rem}
+footer .ft{font-family:var(--serif);font-weight:900;font-size:1.4rem;color:var(--cream);margin-bottom:8px}
+footer .ft em{font-style:italic;background:linear-gradient(100deg,#7d97ff,#ff5d73);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.on{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1020px){
+  .hero-in{grid-template-columns:1fr}
+  .hero-cards{flex-direction:row;flex-wrap:wrap}
+  .mapgrid{grid-template-columns:repeat(2,1fr)}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .method{grid-template-columns:repeat(2,1fr)}
+  .brand .bs{display:none}
+}
+@media (max-width:720px){
+  .grid2,.grid3,.teamcards{grid-template-columns:1fr}
+  .mapgrid{grid-template-columns:1fr 1fr}
+  .method.three{grid-template-columns:1fr}
+  .tr-status{grid-template-columns:1fr}
+  .clockbox{text-align:left}
+  .totals{margin-left:0;width:100%}
+  .navprint span{display:none}
+  .shead .ghost{display:none}
+  .hero{min-height:auto;padding-bottom:70px}
+  .speech{max-width:100%}
+  .tr-actions{margin-left:0}
+}
+@media (max-width:480px){
+  .mapgrid{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr}
+  .method{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .rv,.stage{opacity:1;transform:none}
+}
+
+/* ============ IMPRESIÓN ============ */
+@media print{
+  nav,.grain,.orb,.scrollhint,.hero-cta,.navprint,.no-print,.tr-controls,.tr-actions,.status-acts,.dots,.turnbar,.donebar,.tr-hint,.toast{display:none!important}
+  body{background:#fff;font-size:11.5px}
+  .hero{min-height:auto;background:#fff;color:#000;padding:20px 0}
+  .hero .sub,.chip,.speech p{color:#000}
+  .hero h1 em{-webkit-text-fill-color:#000;color:#000}
+  .speech,.chip{border-color:#999;background:#fff}
+  section{padding:18px 0}
+  .rv,.stage{opacity:1!important;transform:none!important}
+  .card,.tile,.tblwrap,.step,.mcard,.src{box-shadow:none;border-color:#999;break-inside:avoid}
+  .tracker{background:#fff!important;color:#000;border:1.5px solid #000;box-shadow:none;border-radius:8px}
+  .tracker::before{display:none}
+  .tracker *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none}
+  .tracker input,.tracker select{border:1px solid #999!important;color:#000!important}
+  table.panel{min-width:0;font-size:10.5px}
+  table.panel th{border-bottom:1.5px solid #000;position:static}
+  table.panel td{border-bottom:1px solid #bbb}
+  table.panel tbody tr{border-left:3px solid #000!important;opacity:1!important}
+  .badge,.tb,.mchip{border:1px solid #000!important}
+  .tr-status{border:1px solid #999}
+  .clock{font-size:1.6rem}
+  .c-act{display:none}
+  table.panel th:last-child{display:none}
+  .tcard{border:1px solid #000}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .shead h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<nav aria-label="Navegación principal">
+  <a class="brand" href="#top">
+    <span class="logo" aria-hidden="true">⚖️</span>
+    <span><span class="bt">Debatir para pensar</span><br><span class="bs">Psicología · 2.º Bachillerato</span></span>
+  </a>
+  <div class="navlinks" id="navlinks">
+    <a href="#mapa">🗺️ Mapa</a>
+    <a href="#briefing">1 · Presentación</a>
+    <a href="#organizacion">2 · Organización</a>
+    <a href="#preparacion">3 · Preparación</a>
+    <a href="#debate">4 · Debate</a>
+    <a href="#cierre">5 · Cierre</a>
+    <a href="#audiencia">6 · Observadores</a>
+    <a href="#rubricas">7 · Rúbricas</a>
+    <a href="#programacion">8 · Programación</a>
+    <a href="#fuentes">Fuentes</a>
+  </div>
+  <button class="navprint" onclick="window.print()" title="Imprimir o guardar como PDF">🖨️ <span>Imprimir / PDF</span></button>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="orb b" aria-hidden="true"></div>
+  <div class="orb r" aria-hidden="true"></div>
+  <div class="orb i" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <span class="kicker stage d1">🧠 Psicología · El Gran Debate · Guion para debatir</span>
+      <h1 class="stage d2">Debatir<br>para <em>pensar</em></h1>
+      <p class="sub stage d3">Una guía por pasos para investigar una teoría de la personalidad, explicar sus ideas sobre desarrollo, dificultades e intervención, escuchar objeciones y revisar lo pensado.</p>
+      <div class="chips stage d4">
+        <span class="chip">👥 2 equipos</span>
+        <span class="chip ca">🔵 Enfoque A · una afirmación teórica</span>
+        <span class="chip cr">🔴 Enfoque B · otra afirmación teórica</span>
+        <span class="chip">🧱 AREI + 🧊 ICE</span>
+      </div>
+      <div class="hero-cta stage d5">
+        <a class="btn btn-p" href="#panel-debate">🎙️ Abrir el panel del debate</a>
+        <a class="btn btn-g" href="#mapa">🗺️ Ver el itinerario</a>
+        <button class="btn btn-g" onclick="window.print()">🖨️ Imprimir o guardar como PDF</button>
+      </div>
+    </div>
+    <div class="hero-cards stage d6" aria-hidden="true">
+      <div class="speech sa">
+        <div class="tag">🔵 Equipo A · Enfoque A</div>
+        <p>«Sostenemos una afirmación teórica y la defendemos con razones, evidencias y impacto.»</p>
+      </div>
+      <div class="speech sb">
+        <div class="tag">🔴 Equipo B · Enfoque B</div>
+        <p>«Escuchamos, reconstruimos con justicia y respondemos al punto exacto que se discute.»</p>
+      </div>
+    </div>
+  </div>
+  <a class="scrollhint" href="#proposito" aria-label="Bajar al contenido">⌄</a>
+</header>
+
+<main>
+<!-- ============ PROPÓSITO ============ -->
+<section id="proposito">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="kick">🎯 Propósito</span>
+      <h2>¿Qué significa debatir bien en Psicología?</h2>
+    </div>
+    <div class="grid2">
+      <div class="card rv">
+        <p>El objetivo no es «ganar» ni juzgar qué teoría gusta más. Es aprender a <b>explicar un enfoque, justificar sus afirmaciones, contrastar evidencia, responder a objeciones y escuchar sin descalificar</b>.</p>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <p>Una pregunta común, dos enfoques que se comparan y razones que se ponen a prueba. La calidad del debate no se decide por aplausos o popularidad.</p>
+      </div>
+    </div>
+    <div class="goldrule rv" style="--d:.15s">
+      <span class="ic" aria-hidden="true">⚖️</span>
+      <p><b>La regla de oro:</b> discutimos ideas y argumentos; tratamos a las personas con respeto. La calidad del debate no se decide por aplausos o popularidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="mapa" class="alt">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">🗺️</span>
+      <span class="kick">🗺️ Índice operativo</span>
+      <h2>El recorrido completo</h2>
+      <p class="lead">Ocho pasos para preparar, realizar y valorar un debate psicológico. El paso 4 incorpora el panel de control para moderar turnos y tiempos.</p>
+    </div>
+    <div class="mapgrid">
+      <a class="tile rv" href="#briefing"><span class="num">01</span><span class="em">🧑‍🏫</span><span class="tt">Entender el propósito y las reglas</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.05s" href="#organizacion"><span class="num">02</span><span class="em">📅</span><span class="tt">Elegir temas, fechas y equipos</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.1s" href="#preparacion"><span class="num">03</span><span class="em">🔎</span><span class="tt">Investigar y preparar argumentos</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.15s" href="#debate"><span class="num">04</span><span class="em">🎙️</span><span class="tt">Exponer, preguntar y refutar · panel en directo</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.2s" href="#cierre"><span class="num">05</span><span class="em">🧠</span><span class="tt">Concluir y revisar las posturas</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.25s" href="#audiencia"><span class="num">06</span><span class="em">👂</span><span class="tt">Observar y valorar con criterios</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.3s" href="#rubricas"><span class="num">07</span><span class="em">📊</span><span class="tt">Recibir valoración docente</span><span class="ar">→</span></a>
+      <a class="tile rv" style="--d:.35s" href="#programacion"><span class="num">08</span><span class="em">🧩</span><span class="tt">Conectar con la programación</span><span class="ar">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 ============ -->
+<section id="briefing">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">01</span>
+      <span class="kick">🧑‍ Antes de empezar</span>
+      <h2>Información para el alumnado</h2>
+      <p class="lead">Presentar el proyecto, el producto final, las reglas, los criterios y el calendario de trabajo.</p>
+    </div>
+    <div class="grid2">
+      <div class="card rv">
+        <h3>📣 Guion breve para explicar la actividad</h3>
+        <div class="quote">Vamos a investigar una teoría de la personalidad. Cada pareja o equipo explicará cómo entiende el desarrollo de la personalidad, las dificultades psicológicas y las posibles intervenciones. Después defenderá su enfoque frente a otro, con argumentos y fuentes. No se evalúa que compartas personalmente la teoría, sino la precisión, el uso de evidencia, la escucha y el respeto.</div>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <h3>📦 Qué entregará cada equipo</h3>
+        <ul class="ticks">
+          <li>Página de equipo en Sites con los tres ejes: personalidad, dificultades psicológicas e intervención.</li>
+          <li>Fuentes consultadas y comprobación de afirmaciones.</li>
+          <li>Guion esquemático individual de cada portavoz.</li>
+          <li>Banco de preguntas difíciles y respuestas preparadas.</li>
+          <li>Conclusión de equipo y reflexión individual posterior sobre los enfoques comparados.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note rv"><b>Transparencia evaluativa:</b> antes del trabajo, el docente comunica qué criterios se valoran, qué evidencias se recogerán y cómo se trasladarán a la calificación conforme a la programación vigente.</div>
+  </div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section id="organizacion" class="alt">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">02</span>
+      <span class="kick">📅 Organización</span>
+      <h2>Enfoques, fechas y equipos</h2>
+      <p class="lead">La pregunta de debate debe permitir comparar teorías con criterios comunes y fuentes suficientes.</p>
+    </div>
+    <div class="grid2">
+      <div class="card rv">
+        <h3>✅ Filtro para elegir el tema</h3>
+        <ul class="ticks">
+          <li>Se vincula con un saber básico o problema psicológico trabajado.</li>
+          <li>Permite comparar dos explicaciones teóricas sin presentar una como caricatura ni exigir que el alumnado se adhiera a ella.</li>
+          <li>Puede tratarse con fuentes adecuadas al tiempo y nivel del curso.</li>
+          <li>La formulación es neutral y concreta: evita etiquetas o conclusiones implícitas.</li>
+          <li>No obliga a revelar experiencias íntimas ni convierte a compañeros en objeto de análisis.</li>
+        </ul>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <h3>💡 Ejemplos de mociones debatibles</h3>
+        <div class="pillrow">
+          <span class="mpill">¿Explica mejor la personalidad el rasgo estable o la interacción entre persona y situación?</span>
+          <span class="mpill">¿Qué peso tienen las experiencias tempranas frente a las relaciones y circunstancias actuales?</span>
+          <span class="mpill">¿Cómo explican enfoques distintos la formación de una conducta problemática?</span>
+          <span class="mpill">¿Qué puede explicar una teoría de la personalidad y qué queda fuera de su alcance?</span>
+          <span class="mpill">¿Qué evidencia necesitamos antes de recomendar una intervención psicológica?</span>
+        </div>
+        <p style="margin-top:14px;font-size:.88rem;color:var(--ink2)">Son ejemplos, no una lista cerrada. Conviene ajustar cada pregunta a las unidades realmente trabajadas.</p>
+      </div>
+    </div>
+    <div class="tblwrap rv" style="margin-top:22px">
+      <table class="doc">
+        <thead><tr><th>Decisión</th><th>Procedimiento recomendado</th><th>Registro</th></tr></thead>
+        <tbody>
+          <tr><td>Temas</td><td>Asignación de los enfoques de personalidad y de sus emparejamientos; revisión de que la pregunta común permita comparar los tres ejes sin forzar equivalencias.</td><td>Pregunta de debate + teorías enfrentadas + ejes de comparación.</td></tr>
+          <tr><td>Fechas</td><td>Calendario publicado con antelación, equilibrando preparación y carga de otras materias; reservar una sesión para ensayo si es posible.</td><td>Fecha de debate, entrega previa y ensayo.</td></tr>
+          <tr><td>Equipos</td><td>Dos equipos por debate, de 2, 3 o 4 integrantes. En parejas, ambos integrantes alternan exposición y réplica; en equipos mayores se distribuyen los ejes y turnos. El resto de la clase observa con una pauta asignada.</td><td>Enfoque A · Enfoque B · integrantes, portavoces y funciones.</td></tr>
+          <tr><td>Posturas</td><td>Puede sortearse la postura para evitar que la actividad mida solo opiniones previas. Se evalúa defenderla con rigor, no adherirse a ella.</td><td>Asignación y fecha comunicadas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note rv"><b>Planificación abierta:</b> esta guía no fija fechas, número de debates ni mociones de la clase. Se completan con el calendario real y los saberes impartidos.</div>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section id="preparacion">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">03</span>
+      <span class="kick">🔎 Preparación</span>
+      <h2>Preparación del debate</h2>
+      <p class="lead">El equipo construye un caso común; cada participante prepara una aportación oral identificable.</p>
+    </div>
+    <div class="grid4">
+      <div class="step rv"><span class="sn">1</span><h4>Delimitar</h4><p>Definir qué significa la pregunta de debate, qué se discute y qué queda fuera.</p></div>
+      <div class="step rv" style="--d:.07s"><span class="sn">2</span><h4>Investigar</h4><p>Buscar fuentes variadas, pertinentes y verificables; registrar autoría, fecha y enlace o referencia.</p></div>
+      <div class="step rv" style="--d:.14s"><span class="sn">3</span><h4>Ordenar</h4><p>Agrupar razones con MECE: reducir solapamientos y comprobar si faltan dimensiones relevantes.</p></div>
+      <div class="step rv" style="--d:.21s"><span class="sn">4</span><h4>Ensayar</h4><p>Practicar claridad, tiempos, transiciones, preguntas y escucha; revisar el guion tras el ensayo.</p></div>
+    </div>
+
+    <div class="mlabel a rv">🧱 AREI · construir cada argumento</div>
+    <div class="method">
+      <div class="mcard arei rv"><span class="L">A</span><h4>Afirmación</h4><p>¿Qué sostenemos?</p></div>
+      <div class="mcard arei rv" style="--d:.06s"><span class="L">R</span><h4>Razón</h4><p>¿Por qué?</p></div>
+      <div class="mcard arei rv" style="--d:.12s"><span class="L">E</span><h4>Evidencia</h4><p>¿Qué lo respalda?</p></div>
+      <div class="mcard arei rv" style="--d:.18s"><span class="L">I</span><h4>Impacto</h4><p>¿Por qué importa?</p></div>
+    </div>
+    <p class="rv" style="font-size:.88rem;color:var(--ink2);margin-top:10px">El impacto explica la relevancia; no sustituye a una prueba ni autoriza exagerar la evidencia.</p>
+
+    <div class="mlabel i rv">🧊 ICE · responder a un argumento</div>
+    <div class="method three">
+      <div class="mcard ice rv"><span class="L">I</span><h4>Identificar</h4><p>Reconstruye con justicia.</p></div>
+      <div class="mcard ice rv" style="--d:.06s"><span class="L">C</span><h4>Contraargumentar</h4><p>Señala el punto discutible.</p></div>
+      <div class="mcard ice rv" style="--d:.12s"><span class="L">E</span><h4>Evidenciar</h4><p>Razona o aporta prueba.</p></div>
+    </div>
+    <p class="rv" style="font-size:.88rem;color:var(--ink2);margin-top:10px">Primero demuestra que has entendido la objeción. No ridiculices una versión débil del argumento contrario.</p>
+
+    <div class="grid2" style="margin-top:28px">
+      <div class="tblwrap rv">
+        <table class="doc" style="min-width:420px">
+          <thead><tr><th>👥 Rol</th><th>Responsabilidad</th></tr></thead>
+          <tbody>
+            <tr><td>Portavoz 1</td><td>Presenta el enfoque y abre el primer eje de comparación.</td></tr>
+            <tr><td>Portavoz 2</td><td>Desarrolla otro eje y aporta evidencia complementaria, sin repetir.</td></tr>
+            <tr><td>Portavoz 3</td><td>Responde a objeciones y desarrolla un eje o evidencia adicional.</td></tr>
+            <tr><td>Portavoz 4 / apoyo</td><td>Refuerza un eje, comprueba fuentes y prepara la conclusión; en equipos de dos o tres, estas funciones se redistribuyen.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <h3>📄 Carpeta de preparación del equipo</h3>
+        <ul class="plain">
+          <li><b>Tesis y definiciones:</b> qué afirma el equipo y con qué alcance.</li>
+          <li><b>Mapa MECE:</b> razones distintas, ordenadas por importancia.</li>
+          <li><b>Fichas AREI:</b> argumento, fuente y explicación del impacto.</li>
+          <li><b>Preguntas difíciles:</b> objeciones previsibles y respuesta ICE.</li>
+          <li><b>Guion oral:</b> esquema breve por portavoz, no texto para leer.</li>
+          <li><b>Fuentes:</b> autor, título, fecha, enlace y afirmación que respalda.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn rv"><b>Calidad de fuentes:</b> distinguir dato, interpretación y opinión; comprobar fecha, contexto, autoría y posible sesgo. Citar la fuente al hablar. Una cifra sin referencia o fuera de contexto no cuenta como evidencia suficiente.</div>
+
+    <h3 class="rv" style="margin-top:30px">🧪 Plantilla rápida para preparar una ficha AREI</h3>
+    <div class="tblwrap rv">
+      <table class="doc">
+        <thead><tr><th>Elemento</th><th>Escribid aquí</th></tr></thead>
+        <tbody>
+          <tr><td>Afirmación</td><td>La afirmación teórica concreta que defenderemos…</td></tr>
+          <tr><td>Razón</td><td>La conexión lógica entre la afirmación teórica y el motivo…</td></tr>
+          <tr><td>Evidencia</td><td>Fuente, dato, ejemplo o razonamiento comprobable…</td></tr>
+          <tr><td>Impacto</td><td>Consecuencia o relevancia para la cuestión…</td></tr>
+          <tr><td>Objeción posible</td><td>La versión más sólida de la réplica contraria…</td></tr>
+          <tr><td>Respuesta ICE</td><td>Identificamos…, contraargumentamos…, respaldamos…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section id="debate" class="debate-band">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">04</span>
+      <span class="kick">🎙️ Desarrollo</span>
+      <h2>Fases del debate</h2>
+      <p class="lead">Un formato oral alternado: exposición, réplica, exposición, réplica. Se repite en los ejes o argumentos acordados y cambia quién empieza. El <b>panel de control</b> permite moderar equipos de 2, 3 o 4 portavoces por lado.</p>
+    </div>
+
+    <div class="tblwrap rv">
+      <table class="doc">
+        <thead><tr><th>Fase</th><th>Quién</th><th>Tiempo orientativo</th><th>Qué ocurre</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Apertura</td><td>Moderador/a o docente</td><td>1 min</td><td>Recuerda la pregunta, los enfoques, la secuencia exposición-réplica, los turnos y las reglas de escucha.</td></tr>
+          <tr><td>2 · Ciclo exposición-réplica</td><td>Portavoces alternos de ambos enfoques</td><td>1–3 min por turno</td><td>Para cada eje: Enfoque A expone → Enfoque B replica → Enfoque B expone → Enfoque A replica. La réplica identifica el argumento y responde al punto exacto con razones o evidencia.</td></tr>
+          <tr><td>3 · Nuevo ciclo</td><td>Se alterna quién empieza; ambos integrantes participan</td><td>1–3 min por turno</td><td>Repetid el ciclo con el eje o argumento siguiente. En el Gran Debate, organizad los turnos por desarrollo de la personalidad, dificultades psicológicas e intervención. Con parejas, cada integrante debe exponer y replicar.</td></tr>
+          <tr><td>4 · Preguntas cruzadas</td><td>Portavoces y observadores</td><td>4–6 min</td><td>Se formulan preguntas sobre supuestos, fuentes, evidencia y límites. No se piden diagnósticos ni experiencias personales.</td></tr>
+          <tr><td>5 · Conclusión de equipo</td><td>Un portavoz por equipo</td><td>1–2 min cada uno</td><td>Síntesis final: qué queda probado, qué objeciones se han respondido y qué cuestión permanece abierta.</td></tr>
+          <tr><td>6 · Cierre del moderador</td><td>Docente / moderador</td><td>1 min</td><td>Reconoce el trabajo, explica la devolución y recuerda que el público valorará argumentos, no afinidad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ======== PANEL DE CONTROL DEL DEBATE ======== -->
+    <div class="tracker rv" id="panel-debate" aria-label="Panel de control del debate">
+      <div class="tr-head">
+        <div class="tr-title">
+          <span class="live-dot" aria-hidden="true"></span>
+          <h3>🎛️ Panel de control del debate</h3>
+          <small>Registro en directo · se guarda solo en este navegador · exportable a CSV e imprimible</small>
+        </div>
+        <div class="fld">
+          <label for="tFecha">Fecha</label>
+          <input type="date" id="tFecha">
+        </div>
+        <div class="fld grow">
+          <label for="tTema">Pregunta del debate</label>
+          <input type="text" id="tTema" placeholder="Escribe la pregunta que comparan los dos enfoques…">
+        </div>
+      </div>
+
+      <div class="tr-controls">
+        <div class="ctl">
+          <label>🔵 Portavoces · Enfoque A</label>
+          <div class="seg segA" id="segA" role="group" aria-label="Número de integrantes del Enfoque A">
+            <button type="button" data-v="2" aria-pressed="false">2</button>
+            <button type="button" data-v="3" aria-pressed="false">3</button>
+            <button type="button" data-v="4" aria-pressed="true">4</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>🔴 Portavoces · Enfoque B</label>
+          <div class="seg segB" id="segB" role="group" aria-label="Número de integrantes del Enfoque B">
+            <button type="button" data-v="2" aria-pressed="false">2</button>
+            <button type="button" data-v="3" aria-pressed="false">3</button>
+            <button type="button" data-v="4" aria-pressed="true">4</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="minExp">⏱ Exposición</label>
+          <span class="inline"><select id="minExp"><option>2</option><option selected>3</option><option>4</option><option>5</option></select><span class="u">min</span></span>
+        </div>
+        <div class="ctl">
+          <label for="minRep">⏱ Réplica</label>
+          <span class="inline"><select id="minRep"><option>1</option><option selected>2</option><option>3</option></select><span class="u">min</span></span>
+        </div>
+        <div class="ctl">
+          <label for="minCon">⏱ Conclusión</label>
+          <span class="inline"><select id="minCon"><option>1</option><option selected>2</option><option>3</option></select><span class="u">min</span></span>
+        </div>
+        <div class="tr-actions">
+          <button type="button" class="tbtn" id="soundBtn" aria-pressed="true" title="Aviso sonoro al agotarse el tiempo del turno">🔔 Sonido</button>
+          <button type="button" class="tbtn" id="csvBtn" title="Descargar el acta del debate en CSV (compatible con Excel)">⬇️ Exportar CSV</button>
+          <button type="button" class="tbtn" id="printBtn" title="Imprimir el guion con el acta del debate">🖨️ Imprimir</button>
+          <button type="button" class="tbtn danger" id="resetBtn" title="Borrar todos los datos del panel">↺ Reiniciar</button>
+        </div>
+      </div>
+      <p class="tr-hint">Flexible: permite <b>2, 3 o 4 integrantes por equipo</b>, también con tamaños distintos; el orden de turnos se reajusta y conserva los datos ya escritos. ▶ inicia el cronómetro del turno · ⏸ pausa · ✓ finaliza y marca «Realizada» · la <b>media de grupo</b> se calcula con las notas introducidas (0–10).</p>
+
+      <div class="tr-status" id="statusBox">
+        <div class="now">
+          <div class="nl">Fase en curso</div>
+          <div class="nv" id="nowLabel" aria-live="polite">Pulsa ▶ o «Siguiente fase» para comenzar</div>
+        </div>
+        <div class="clockbox">
+          <div class="clock" id="clock">0:00</div>
+          <div class="clock-sub">previsto <b id="nowPlanned">–</b> · <span id="nowState">sin turno activo</span></div>
+        </div>
+        <div class="turnbar" id="turnBarWrap"><i id="turnBar"></i></div>
+        <div class="status-acts">
+          <button type="button" class="sbtn" id="pauseBtn" disabled>⏸ Pausar</button>
+          <button type="button" class="sbtn fin" id="finishBtn" disabled>✓ Finalizar turno</button>
+          <button type="button" class="sbtn main" id="nextBtn">Siguiente fase ▶</button>
+          <div class="totals">
+            <span id="doneCount">0/18 intervenciones</span>
+            <span class="donebar"><i id="doneBar"></i></span>
+            <span>⏱ total <b id="totalTime">0:00</b></span>
+          </div>
+        </div>
+        <div class="dots" id="dots" aria-label="Mapa de fases del debate"></div>
+      </div>
+
+      <div class="teamcards">
+        <div class="tcard a">
+          <div><div class="tn">🔵 Enfoque A</div><div class="tm" id="infoA">4 portavoces</div></div>
+          <div class="avg"><small>Media grupo</small><b id="mediaA">–</b></div>
+        </div>
+        <div class="tcard b">
+          <div><div class="tn">🔴 Enfoque B</div><div class="tm" id="infoB">4 portavoces</div></div>
+          <div class="avg"><small>Media grupo</small><b id="mediaB">–</b></div>
+        </div>
+      </div>
+
+      <div class="tr-tablewrap">
+        <table class="panel" aria-label="Registro de intervenciones del debate">
+          <thead>
+            <tr>
+              <th>Nº</th><th>Fase / turno</th><th>Integrante</th>
+              <th style="text-align:center">Realizada</th>
+              <th>Previsto</th><th>Tiempo real</th><th>Nota</th><th class="no-print" style="text-align:right">Control</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3"><b>MEDIA GRUPO</b> · calculada con las notas introducidas</td>
+              <td colspan="2"><span class="mchip a">🔵 Enfoque A <b id="mediaA2">–</b></span></td>
+              <td colspan="3"><span class="mchip b">🔴 Enfoque B <b id="mediaB2">–</b></span></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="tr-foot">💡 «Tiempo real» admite edición manual en formato <b>m:ss</b> o en minutos (p. ej., 2,5). Los nombres escritos en las exposiciones se sugieren automáticamente en las réplicas y conclusiones. Réplica y contrarréplica se registran como un turno del equipo que responde.</p>
+      <datalist id="dlA"></datalist>
+      <datalist id="dlB"></datalist>
+      <noscript><p style="padding:20px;color:#ffb3be">Este panel necesita JavaScript activado para funcionar.</p></noscript>
+    </div>
+    <!-- ======== FIN DEL PANEL ======== -->
+
+    <div class="grid2" style="margin-top:30px">
+      <div class="card rv">
+        <h3>🤝 Cómo intervenir con rigor</h3>
+        <ul class="ticks">
+          <li>Escucha el argumento completo y toma notas antes de responder.</li>
+          <li>Resume fielmente la idea del otro equipo.</li>
+          <li>Formula preguntas claras, relacionadas con la pregunta de debate.</li>
+          <li>Separa la crítica a una idea de la valoración de una persona.</li>
+          <li>Admite incertidumbre, límites de los datos y puntos concedidos.</li>
+          <li>Respeta turnos y tiempos; evita interrupciones y sarcasmo personal.</li>
+        </ul>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <h3>🚫 Qué evitar</h3>
+        <ul class="plain bad">
+          <li>Descalificaciones, ataques personales o alusiones a la vida privada.</li>
+          <li>Hombre de paja: deformar la postura rival para refutarla fácilmente.</li>
+          <li>Repetir argumentos sin responder a las objeciones.</li>
+          <li>Presentar opiniones, anécdotas o cifras sin contraste como hechos concluyentes.</li>
+          <li>Usar falacias o provocar para ganar aplausos.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn rv"><b>Condición de aula recomendada:</b> durante el debate oral no se usan móviles ni búsquedas en directo; los equipos preparan y verifican previamente sus fuentes. El docente puede ajustar esta regla si necesita apoyos de accesibilidad.</div>
+  </div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section id="cierre">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">05</span>
+      <span class="kick">🧠 Conclusión</span>
+      <h2>Conclusión del debate</h2>
+      <p class="lead">El cierre reconstruye el razonamiento y muestra qué ha cambiado tras escuchar al otro equipo.</p>
+    </div>
+    <div class="grid3">
+      <div class="step rv"><span class="sn">1</span><h4>Síntesis</h4><p><b>¿Qué razones fueron decisivas?</b> Recuperar los argumentos mejor respaldados de ambos equipos, sin repetir todo el debate.</p></div>
+      <div class="step rv" style="--d:.08s"><span class="sn">2</span><h4>Balance</h4><p><b>¿Qué objeciones se respondieron?</b> Señalar qué respuestas fueron pertinentes y qué cuestiones quedaron sin resolver.</p></div>
+      <div class="step rv" style="--d:.16s"><span class="sn">3</span><h4>Revisión</h4><p><b>¿Qué revisaría ahora?</b> Decir si la explicación inicial se mantiene, se matiza o cambia, y explicar por qué.</p></div>
+    </div>
+    <div class="quote rv" style="margin-top:26px">La finalidad de una conclusión psicológica no es fingir que ya no hay preguntas, sino mostrar con claridad qué razones tenemos y qué falta por pensar.</div>
+    <div class="note ok rv"><b>Después del debate:</b> cada estudiante completa una reflexión individual breve. Puede reconocer una concesión razonable del otro enfoque; hacerlo no resta valor a la propia postura.</div>
+  </div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section id="audiencia" class="alt">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">06</span>
+      <span class="kick">👂 Observadores · Psicología</span>
+      <h2>El grupo observador también aprende</h2>
+      <p class="lead">Quienes no intervienen como portavoces analizan el debate con una pauta común, sin actuar como jurado de popularidad.</p>
+    </div>
+    <div class="card rv">
+      <h3>📝 Ficha de escucha psicológica</h3>
+      <div class="listenhead"><span>Pregunta de debate:</span><span>Enfoque observado:</span><span>Observador/a (opcional):</span></div>
+      <div class="tblwrap" style="border:none;box-shadow:none">
+        <table class="doc">
+          <thead><tr><th>Aspecto psicológico o argumentativo</th><th>Anotación breve</th><th>Autoevaluación</th></tr></thead>
+          <tbody>
+            <tr><td>Una afirmación clara sobre personalidad, dificultades o intervención</td><td></td><td class="sq">□ clara □ parcial □ no identificada</td></tr>
+            <tr><td>Un argumento AREI con evidencia</td><td></td><td class="sq">□ completo □ incompleto □ sin evidencia</td></tr>
+            <tr><td>Una pregunta u objeción relevante</td><td></td><td class="sq">□ pertinente □ algo lateral □ confusa</td></tr>
+            <tr><td>Una respuesta ICE bien construida</td><td></td><td class="sq">□ responde □ responde en parte □ no responde</td></tr>
+            <tr><td>Una falacia, sesgo o salto lógico que conviene revisar</td><td></td><td>¿Por qué lo considero así?</td></tr>
+            <tr><td>Una razón del otro enfoque que merece consideración</td><td></td><td>¿Qué la hace atendible?</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card rv"><h3>💬 Devolución respetuosa al finalizar</h3>
+        <ul class="plain">
+          <li>Una fortaleza argumentativa que he observado…</li>
+          <li>Una pregunta que ayudaría a profundizar…</li>
+        </ul>
+      </div>
+      <div class="note rv" style="margin-top:0;align-self:start"><b>Uso docente:</b> el docente puede recoger esta ficha como evidencia formativa de escucha, evaluación del discurso y diálogo. El voto de la audiencia, si se realiza, será consultivo y no sustituirá las rúbricas.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section id="rubricas">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">07</span>
+      <span class="kick">📊 Evaluación</span>
+      <h2>Rúbricas del docente</h2>
+      <p class="lead">Dos escalas separan el desempeño individual de la coordinación y el producto común del equipo.</p>
+    </div>
+    <div class="note rv" style="margin-top:0;margin-bottom:22px"><b>Uso:</b> aplicar la rúbrica individual a cada portavoz y la rúbrica global al equipo. Registrar evidencias observables. Las rúbricas describen niveles; la conversión a nota y su ponderación deben seguir los criterios y reglas publicados en la programación de la materia.</div>
+
+    <h3 class="rv">🎤 A. Rúbrica individual del portavoz</h3>
+    <div class="tblwrap rv">
+      <table class="doc" style="min-width:980px">
+        <thead><tr><th>Dimensión</th><th><span class="lv lv1">1 · Inicial</span></th><th><span class="lv lv2">2 · En desarrollo</span></th><th><span class="lv lv3">3 · Adecuado</span></th><th><span class="lv lv4">4 · Avanzado</span></th></tr></thead>
+        <tbody>
+          <tr><td>Argumentación y estructura<br><small>CE.PS.1 · 1.1</small></td><td>Tesis difícil de identificar; razones sin conexión o con errores lógicos importantes.</td><td>Tesis reconocible; algunas razones pertinentes, pero con desarrollo irregular o repetición.</td><td>Expone afirmación teórica y razones ordenadas; la conexión lógica se entiende y sostiene.</td><td>Jerarquiza razones, delimita alcance y construye una línea especialmente coherente.</td></tr>
+          <tr><td>Evidencias y fuentes<br><small>CE.PS.1 · 1.1 · CE.PS.2 · 2.1</small></td><td>Afirmaciones sin respaldo o fuentes no identificables.</td><td>Aporta algún ejemplo o fuente, pero explica poco su fiabilidad o relevancia.</td><td>Usa fuentes pertinentes, las identifica y explica qué apoyan.</td><td>Contrasta fuentes, contextualiza límites y calibra con precisión lo que permiten concluir.</td></tr>
+          <tr><td>Respuesta y refutación<br><small>CE.PS.1 · 1.1–3.2</small></td><td>No responde al argumento o lo caricaturiza.</td><td>Responde parcialmente; identifica la objeción, pero el contraargumento queda débil.</td><td>Reconstruye la objeción y responde con razones o evidencia pertinente.</td><td>Responde al punto central, detecta supuestos y matiza la conclusión sin exagerar.</td></tr>
+          <tr><td>Comunicación oral</td><td>Difícil de seguir; lee íntegramente o excede claramente el turno.</td><td>Se entiende con esfuerzo; apoyo en lectura o ritmo poco ajustado.</td><td>Expresión clara, audible y organizada; consulta un esquema y respeta el tiempo.</td><td>Comunicación precisa y flexible; adapta énfasis y tiempo al intercambio.</td></tr>
+          <tr><td>Diálogo y respeto<br><small>Dimensión transversal · diálogo respetuoso</small></td><td>Interrumpe, descalifica o no escucha la respuesta.</td><td>Respeta generalmente, aunque escucha o turna de forma irregular.</td><td>Escucha, respeta turnos y critica ideas sin descalificar.</td><td>Además, reconoce puntos válidos del interlocutor y facilita un diálogo productivo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="rv" style="margin-top:30px">🧩 B. Rúbrica global del equipo</h3>
+    <div class="tblwrap rv">
+      <table class="doc" style="min-width:980px">
+        <thead><tr><th>Dimensión</th><th><span class="lv lv1">1 · Inicial</span></th><th><span class="lv lv2">2 · En desarrollo</span></th><th><span class="lv lv3">3 · Adecuado</span></th><th><span class="lv lv4">4 · Avanzado</span></th></tr></thead>
+        <tbody>
+          <tr><td>Unidad de la afirmación teórica</td><td>La postura común no se entiende o cambia sin explicación.</td><td>Se reconoce, pero hay contradicciones o definiciones inconsistentes.</td><td>El equipo mantiene una afirmación teórica comprensible y compartida.</td><td>La afirmación teórica se delimita con precisión y el equipo explica matices y alcance.</td></tr>
+          <tr><td>Organización de razones MECE</td><td>Argumentos repetidos, desconectados o con lagunas evidentes.</td><td>Hay cierta organización, aunque se solapan razones o faltan conexiones.</td><td>Razones diferenciadas y ordenadas que cubren los aspectos principales.</td><td>Mapa claro, no redundante y suficientemente completo para la cuestión acotada.</td></tr>
+          <tr><td>Preparación y fuentes<br><small>CE.PS.1 · 1.1 · CE.PS.2 · 2.1–2.2</small></td><td>Preparación insuficiente; fuentes no verificables o no citadas.</td><td>Material desigual; selección y verificación parciales.</td><td>Fuentes identificables y materiales listos; exposición preparada por roles.</td><td>Investiga con autonomía, contrasta fuentes y comunica con solvencia.</td></tr>
+          <tr><td>Interacción estratégica</td><td>No atiende las intervenciones del otro enfoque.</td><td>Responde a algunas cuestiones, con coordinación irregular.</td><td>Distribuye turnos y responde a las objeciones relevantes.</td><td>Se adapta al debate sin perder la afirmación teórica; integra respuestas y evita redundancias.</td></tr>
+          <tr><td>Cooperación y responsabilidad<br><small>Dimensión transversal · diálogo respetuoso</small></td><td>Participación muy desigual sin apoyos o coordinación funcional.</td><td>Reparto parcialmente equilibrado; coordinación mejorable.</td><td>Roles claros y colaboración respetuosa entre integrantes.</td><td>Apoyo mutuo visible, reparto equilibrado y gestión constructiva de desacuerdos.</td></tr>
+          <tr><td>Conclusión común</td><td>Repite o abandona la afirmación teórica; no sintetiza el intercambio.</td><td>Resume parte del debate, pero no integra respuestas o límites.</td><td>Sintetiza razones, réplicas y conclusión del equipo.</td><td>Prioriza qué se ha establecido, reconoce límites y deja una pregunta psicológica pertinente.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note rv"><b>Registro sugerido por criterio:</b> nivel + evidencia breve (cita, argumento, respuesta o conducta observada). Evitar atribuir a todo el equipo un desempeño individual que no se haya observado.</div>
+  </div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section id="programacion" class="alt">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">08</span>
+      <span class="kick">🧩 Programación</span>
+      <h2>Inserción en la programación de Psicología · 2.º Bachillerato</h2>
+      <p class="lead">Propuesta de situación de aprendizaje: investigar, comparar y debatir teorías de la personalidad desde sus explicaciones, aplicaciones y límites.</p>
+    </div>
+    <div class="tblwrap rv">
+      <table class="doc" style="min-width:760px">
+        <thead><tr><th>Elemento</th><th>Concreción para Psicología</th></tr></thead>
+        <tbody>
+          <tr><td>Denominación</td><td>«El Gran Debate: teorías de la personalidad, dificultades psicológicas e intervención».</td></tr>
+          <tr><td>Finalidad</td><td>Identificar y situar enfoques psicológicos; explicar sus propuestas sobre el desarrollo de la personalidad; analizar qué aportan a la comprensión del malestar y qué intervenciones se derivan, distinguiendo teoría, evidencia y límites.</td></tr>
+          <tr><td>Competencia específica prioritaria</td><td><b>CE.PS.2:</b> conocer aplicaciones de la Psicología y sus escuelas para comparar corrientes y ámbitos de intervención. <b>CE.PS.1:</b> reconocer el marco científico y teórico de la Psicología.</td></tr>
+          <tr><td>Criterios de evaluación principales</td><td><b>1.1</b> reconocer las bases científicas de la Psicología y su marco teórico; <b>2.1</b> diferenciar escuelas y situarlas en el tiempo y el espacio; <b>2.2</b> reflexionar sobre ámbitos de aplicación e intervención.</td></tr>
+          <tr><td>Criterio relacionado</td><td><b>7.1</b> analizar la dimensión social y el papel de la socialización en personalidad, vida afectiva, relaciones y conducta. Se aplica cuando el equipo trabaja estos factores desde su enfoque.</td></tr>
+          <tr><td>Criterio opcional y acotado</td><td><b>6.4</b> solo si se incluye una tarea explícita para diferenciar trastornos de reacciones ajustadas y reconocer recursos de ayuda. La actividad no pide diagnosticar al alumnado ni a personas reales.</td></tr>
+          <tr><td>Saberes y contenidos</td><td>Psicología como ciencia; escuelas y teorías; personalidad y desarrollo; factores biológicos, cognitivos, conductuales y socioculturales; salud mental, intervención y valoración crítica de la evidencia.</td></tr>
+          <tr><td>Secuencia</td><td>Panorama común y cronología → asignación de teorías → investigación en Sites → elaboración de argumentos AREI y réplicas ICE → ensayo → debate alternado → observación y reflexión individual.</td></tr>
+          <tr><td>Evidencias e instrumentos</td><td>Cronología y página de equipo; fichas de fuentes; guion de argumentos; exposiciones y réplicas; ficha de observación; rúbrica individual y de equipo; reflexión individual posterior.</td></tr>
+          <tr><td>Calificación</td><td>Vincular las evidencias a los criterios realmente seleccionados y aplicar la ponderación de la programación vigente. No se califica quién «gana» ni se atribuye a todo el equipo un desempeño individual no observado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note rv"><b>Precisión curricular:</b> CE.PS.1.1, CE.PS.2.1 y CE.PS.2.2 son los referentes más directos; CE.PS.7.1 se recoge si el análisis aborda la dimensión social. La vinculación y ponderación final deben respetar la programación vigente de la materia.</div>
+  </div>
+</section>
+
+<!-- ============ FUENTES ============ -->
+<section id="fuentes">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="ghost" aria-hidden="true">📚</span>
+      <span class="kick">📚 Trazabilidad</span>
+      <h2>Fuentes y materiales de trabajo</h2>
+      <p class="lead">Fuentes para conocer las teorías, contrastar afirmaciones y preparar la forma del debate.</p>
+    </div>
+    <div class="srcs">
+      <div class="src rv"><b>Guía de trabajo:</b> <i>El Gran Debate · Psicología</i>, con la pregunta común, los tres ejes, las teorías asignadas, el Sites y los criterios de evaluación.</div>
+      <div class="src rv" style="--d:.08s"><b>Guion para aprender a debatir:</b> <i>Debatir para pensar · Psicología · El Gran Debate</i>, versión adaptada del guion de debate. El profesorado la compartirá en Classroom o la enlazará desde el Sites.</div>
+      <div class="src rv" style="--d:.16s"><b>Bibliografía de personalidad:</b> Feist, J., Feist, G. J. y Roberts, T.-A., <i>Teorías de la personalidad</i>, 8.ª ed. en español; y <i>El libro de la psicología</i>, Akal. Se usarán como base teórica, contrastándolos con investigación y fuentes actuales.</div>
+      <div class="src rv" style="--d:.24s"><b>Currículo de Aragón:</b> <a href="https://educa.aragon.es/documents/20126/2789392/ECD%2B1173%2B2022%2Bde%2B3%2Bde%2Bagosto%2B%28curr%C3%ADculo%2By%2Bevaluaci%C3%B3n%2BBachillerato%29.pdf" target="_blank" rel="noopener">Orden ECD/1173/2022, currículo de Bachillerato</a>, materia de Psicología.</div>
+      <div class="src rv" style="--d:.32s"><b>Nota de rigor:</b> una teoría de la personalidad, una hipótesis sobre el malestar y una intervención clínica con evidencia son afirmaciones de distinto tipo. No se presenta ninguna escuela como explicación universal; se reconocen su alcance, límites y contexto.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="ft">Debatir para <em>pensar</em> · Psicología · 2.º Bachillerato</div>
+  <p>Una actividad de Psicología para argumentar con evidencia, escuchar y disentir con respeto. 🧠🤝</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= UTILIDADES ================= */
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function parseTime(v){v=String(v||'').trim();if(!v)return 0;var m=v.match(/^(\d+)\s*:\s*([0-5]?\d)$/);if(m)return (+m[1])*60+(+m[2]);var n=parseFloat(v.replace(',','.'));return isNaN(n)?0:Math.min(5999,Math.max(0,Math.round(n*60)));}
+function localISO(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function teamName(t){return t==='A'?'Enfoque A':'Enfoque B';}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove('show');},2600);}
+
+/* ================= ESTADO ================= */
+var LS='psicologiaGranDebatePanel.v1';
+function mk(team,kind,idx){return {id:team+'-'+kind+'-'+idx,team:team,kind:kind,idx:idx,name:'',done:false,actual:0,nota:null};}
+function buildRows(a,b){
+  var rows=[],n=Math.max(a,b),i;
+  for(i=1;i<=n;i++){
+    if(i<=a){rows.push(mk('A','exp',i));rows.push(mk('B','rep',i));}
+    if(i<=b){rows.push(mk('B','exp',i));rows.push(mk('A','rep',i));}
+  }
+  rows.push(mk('A','con',0));rows.push(mk('B','con',0));
+  return rows;
+}
+function defaultState(seed){
+  var S={fecha:localISO(),tema:'',sizeA:2,sizeB:2,minExp:2,minRep:1,minCon:1,sound:true,rows:buildRows(2,2)};
+  if(seed){
+    S.tema='¿Qué enfoque explica mejor la personalidad, sus dificultades y las posibles intervenciones?';
+    var na=['Lucía','Marco','Aisha','Diego'],nb=['Nora','Iván','Carla','Hugo'];
+    S.rows.forEach(function(r){if(r.kind==='exp')r.name=(r.team==='A'?na:nb)[r.idx-1]||'';});
+    var s0=S.rows[0],s1=S.rows[1],s2=S.rows[2],s3=S.rows[3];
+    s0.done=true;s0.actual=172;s0.nota=8;
+    s1.done=true;s1.actual=118;s1.nota=7.5;s1.name='Iván';
+    s2.done=true;s2.actual=181;s2.nota=7;
+    s3.done=true;s3.actual=104;s3.nota=8.5;s3.name='Aisha';
+  }
+  return S;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(LS);if(!raw)return null;
+    var S=JSON.parse(raw);if(!S||!S.rows)return null;
+    S.sizeA=(S.sizeA===2||S.sizeA===3||S.sizeA===4)?S.sizeA:2;S.sizeB=(S.sizeB===2||S.sizeB===3||S.sizeB===4)?S.sizeB:2;
+    var fresh=buildRows(S.sizeA,S.sizeB),map={};
+    S.rows.forEach(function(r){map[r.id]=r;});
+    S.rows=fresh.map(function(r){var o=map[r.id];if(o){r.name=String(o.name||'');r.done=!!o.done;r.actual=Math.max(0,+o.actual||0);r.nota=(o.nota==null||o.nota==='')?null:Math.min(10,Math.max(0,+o.nota));}return r;});
+    S.fecha=S.fecha||localISO();S.tema=String(S.tema||'');
+    S.minExp=+S.minExp||3;S.minRep=+S.minRep||2;S.minCon=+S.minCon||2;
+    S.sound=S.sound!==false;
+    return S;
+  }catch(e){return null;}
+}
+var S=load()||defaultState(true);
+var T={id:null,running:false,base:0,start:0,d1:false,d2:false};
+var saveH=null,wasAll=false;
+function save(){try{if(T.id){var r=find(T.id);if(r)r.actual=Math.round(elapsed());}localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function saveSoon(){clearTimeout(saveH);saveH=setTimeout(save,350);}
+function find(id){for(var i=0;i<S.rows.length;i++)if(S.rows[i].id===id)return S.rows[i];return null;}
+function planned(r){return (r.kind==='exp'?S.minExp:r.kind==='rep'?S.minRep:S.minCon)*60;}
+function kindLabel(r){return r.kind==='exp'?'Portavoz '+r.idx:r.kind==='rep'?'Réplica y contrarréplica':'Conclusión';}
+function kindSub(r){return r.kind==='exp'?(r.idx===1?'Exposición inicial · afirmación teórica y definiciones':'Nuevas razones y evidencias'):r.kind==='rep'?'Preguntas y respuesta ICE · responde '+teamName(r.team):'Síntesis, balance y revisión';}
+function kindIcon(r){return r.kind==='exp'?'🎙️':r.kind==='rep'?'🔁':'';}
+
+/* ================= SONIDO ================= */
+var AC=null;
+function bell(times){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var t0=AC.currentTime+0.02,k,i;
+    for(k=0;k<(times||1);k++){
+      var t=t0+k*0.32;
+      [880,1318.5].forEach(function(f,j){
+        var o=AC.createOscillator(),g=AC.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.linearRampToValueAtTime(j?0.10:0.18,t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+        o.connect(g);g.connect(AC.destination);
+        o.start(t);o.stop(t+1.2);
+      });
+    }
+  }catch(e){}
+}
+
+/* ================= CRONÓMETRO ================= */
+function elapsed(){return T.base+(T.running?(performance.now()-T.start)/1000:0);}
+function stopKeep(){if(T.id){var r=find(T.id);if(r)r.actual=Math.round(elapsed());}T.id=null;T.running=false;T.base=0;}
+function begin(id){
+  var r=find(id);if(!r)return;
+  if(T.id&&T.id!==id)finishRow(T.id,true);
+  var p=planned(r);
+  T={id:id,running:true,base:r.actual,start:performance.now(),d1:r.actual>=p,d2:r.actual>=p+60};
+  updateRowEl(id);updateSummary();updateStatus();saveSoon();
+  var tr=$('#tBody tr[data-id="'+id+'"]');
+  if(tr)tr.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
+}
+function pauseTimer(){if(!T.id||!T.running)return;T.base=elapsed();T.running=false;var r=find(T.id);if(r)r.actual=Math.round(T.base);updateRowEl(T.id);updateStatus();save();}
+function resumeTimer(){if(!T.id||T.running)return;T.start=performance.now();T.running=true;updateRowEl(T.id);updateStatus();}
+function toggleRow(id){if(T.id===id){T.running?pauseTimer():resumeTimer();}else begin(id);}
+function finishRow(id,auto){
+  var r=find(id);if(!r)return;
+  if(T.id===id){r.actual=Math.round(elapsed());T.id=null;T.running=false;T.base=0;}
+  r.done=true;
+  updateRowEl(id);updateSummary();updateStatus();save();
+  if(!auto)toast('✓ Turno finalizado: '+kindLabel(r)+' · '+teamName(r.team));
+}
+function nextRow(){
+  if(T.id)finishRow(T.id,true);
+  var nxt=null;
+  for(var i=0;i<S.rows.length;i++)if(!S.rows[i].done){nxt=S.rows[i];break;}
+  if(nxt)begin(nxt.id);else toast('🎉 Debate completado: todas las intervenciones realizadas');
+}
+var lastSave=0;
+function tick(){
+  if(!T.id)return;
+  var r=find(T.id);if(!r){T.id=null;return;}
+  var e=elapsed(),p=planned(r);
+  $('#clock').textContent=fmt(e);
+  var bar=$('#turnBar'),wrap=$('#turnBarWrap');
+  bar.style.width=Math.min(100,(e/p)*100)+'%';
+  var over=e>=p,over2=e>=p+60;
+  wrap.classList.toggle('over',over&&!over2);wrap.classList.toggle('over2',over2);
+  $('#clock').classList.toggle('over',over&&!over2);$('#clock').classList.toggle('over2',over2);
+  var tr=$('#tBody tr[data-id="'+T.id+'"]');
+  if(tr){
+    tr.classList.toggle('over',over&&!over2);tr.classList.toggle('over2',over2);
+    var inp=tr.querySelector('.c-real input');if(inp)inp.value=fmt(e);
+  }
+  if(over&&!T.d1){T.d1=true;bell(1);toast('⏱ Tiempo previsto agotado · '+kindLabel(r)+' · '+teamName(r.team));}
+  if(over2&&!T.d2){T.d2=true;bell(2);}
+  $('#totalTime').textContent=fmt(totalActual()+ (T.running? e - r.actual:0));
+  if(performance.now()-lastSave>4000){lastSave=performance.now();save();}
+}
+function totalActual(){var t=0;S.rows.forEach(function(r){t+=r.actual;});return t;}
+
+/* ================= RENDER ================= */
+function rowHTML(r,i){
+  var act=T.id===r.id,running=act&&T.running;
+  var cls='team-'+r.team.toLowerCase()+' kind-'+r.kind+(r.done?' done':'')+(act?' active':'')+(running?' running':'');
+  var badge='<span class="badge '+r.team.toLowerCase()+'">'+teamName(r.team)+'</span>';
+  var ph=r.kind==='exp'?('Nombre del portavoz '+r.idx):r.kind==='rep'?'¿Quién replica?':'Portavoz de cierre';
+  var dl=r.kind==='exp'?'':' list="dl'+r.team+'"';
+  var bars=running?'<span class="livebars" aria-hidden="true"><i></i><i></i><i></i></span>':'';
+  return '<tr data-id="'+r.id+'" class="'+cls+'">'
+    +'<td class="c-num">'+(i+1)+'</td>'
+    +'<td class="c-fase">'+badge+'<div class="fase-t">'+kindIcon(r)+' '+kindLabel(r)+bars+'</div><div class="fase-s">'+kindSub(r)+'</div></td>'
+    +'<td class="c-name"><input type="text" data-f="name" value="'+esc(r.name)+'" placeholder="'+ph+'"'+dl+' aria-label="Integrante: '+esc(kindLabel(r))+' '+teamName(r.team)+'"></td>'
+    +'<td class="c-done"><input type="checkbox" data-f="done"'+(r.done?' checked':'')+' aria-label="Marcar realizada: '+esc(kindLabel(r))+' '+teamName(r.team)+'"></td>'
+    +'<td class="c-plan">'+fmt(planned(r))+'</td>'
+    +'<td class="c-real"><input type="text" data-f="actual" value="'+fmt(r.actual)+'"'+(act?' readonly class="live"':'')+' inputmode="numeric" title="m:ss o minutos (p. ej., 2,5)" aria-label="Tiempo real"></td>'
+    +'<td class="c-nota"><input type="number" data-f="nota" min="0" max="10" step="0.5" value="'+(r.nota==null?'':r.nota)+'" placeholder="–" aria-label="Nota de 0 a 10"></td>'
+    +'<td class="c-act no-print"><button type="button" class="rbtn play'+(running?' on':'')+'" data-act="toggle" title="'+(running?'Pausar':(act?'Reanudar':'Iniciar cronómetro'))+'">'+(running?'⏸':'▶')+'</button>'
+    +'<button type="button" class="rbtn fin" data-act="finish" title="Finalizar y marcar realizada">✓</button></td>'
+    +'</tr>';
+}
+function renderTable(){
+  $('#tBody').innerHTML=S.rows.map(rowHTML).join('');
+  renderDots();updateDatalists();
+}
+function updateRowEl(id){
+  var r=find(id);if(!r)return;
+  var tr=$('#tBody tr[data-id="'+id+'"]');if(!tr)return;
+  var act=T.id===id,running=act&&T.running;
+  tr.classList.toggle('active',act);tr.classList.toggle('running',running);tr.classList.toggle('done',r.done);
+  if(!act){tr.classList.remove('over','over2');}
+  var chk=tr.querySelector('input[data-f="done"]');if(chk.checked!==r.done)chk.checked=r.done;
+  var real=tr.querySelector('.c-real input');
+  real.readOnly=act;real.classList.toggle('live',act);real.value=fmt(act?elapsed():r.actual);
+  var play=tr.querySelector('.rbtn.play');
+  play.textContent=running?'⏸':'▶';play.classList.toggle('on',running);
+  play.title=running?'Pausar':(act?'Reanudar':'Iniciar cronómetro');
+  var ft=tr.querySelector('.fase-t');
+  var old=ft.querySelector('.livebars');if(old)old.remove();
+  if(running)ft.insertAdjacentHTML('beforeend','<span class="livebars" aria-hidden="true"><i></i><i></i><i></i></span>');
+}
+function renderDots(){
+  $('#dots').innerHTML=S.rows.map(function(r,i){
+    return '<button type="button" class="dot '+r.team.toLowerCase()+'" data-id="'+r.id+'" title="'+(i+1)+' · '+esc(kindLabel(r))+' · '+teamName(r.team)+'" aria-label="Ir a la fase '+(i+1)+': '+esc(kindLabel(r))+' '+teamName(r.team)+'"></button>';
+  }).join('');
+}
+function updateDatalists(){
+  ['A','B'].forEach(function(t){
+    var names=[];S.rows.forEach(function(r){if(r.team===t&&r.kind==='exp'&&r.name.trim())names.push(r.name.trim());});
+    $('#dl'+t).innerHTML=names.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+  });
+}
+function media(t){
+  var v=[];S.rows.forEach(function(r){if(r.team===t&&r.nota!=null&&r.nota!=='')v.push(+r.nota);});
+  if(!v.length)return null;
+  return v.reduce(function(a,b){return a+b;},0)/v.length;
+}
+function fmtMedia(m){return m==null?'–':m.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});}
+function updateSummary(){
+  var mA=media('A'),mB=media('B');
+  $('#mediaA').textContent=fmtMedia(mA);$('#mediaB').textContent=fmtMedia(mB);
+  $('#mediaA2').textContent=fmtMedia(mA);$('#mediaB2').textContent=fmtMedia(mB);
+  $('#infoA').textContent=S.sizeA+' portavoces · '+S.rows.filter(function(r){return r.team==='A'&&r.done;}).length+' turnos realizados';
+  $('#infoB').textContent=S.sizeB+' portavoces · '+S.rows.filter(function(r){return r.team==='B'&&r.done;}).length+' turnos realizados';
+  var done=S.rows.filter(function(r){return r.done;}).length,n=S.rows.length;
+  $('#doneCount').textContent=done+'/'+n+' intervenciones';
+  $('#doneBar').style.width=(done/n*100)+'%';
+  $('#totalTime').textContent=fmt(totalActual());
+  $$('#dots .dot').forEach(function(d){
+    var r=find(d.dataset.id);if(!r)return;
+    d.classList.toggle('done',r.done);d.classList.toggle('act',T.id===r.id);
+  });
+  var all=done===n;
+  $('#statusBox').classList.toggle('complete',all);
+  $('#nextBtn').disabled=all;
+  $('#nextBtn').textContent=all?'🎉 Completado':'Siguiente fase ▶';
+  if(all&&!wasAll){toast('🎉 Debate completado · tiempo total '+fmt(totalActual()));}
+  wasAll=all;
+}
+function updateStatus(){
+  var r=T.id?find(T.id):null;
+  var lbl=$('#nowLabel');
+  if(r){
+    lbl.innerHTML='<span class="tb '+r.team.toLowerCase()+'">'+teamName(r.team)+'</span>'+esc(kindLabel(r))+(r.name.trim()?' · <span style="color:var(--amber)">'+esc(r.name.trim())+'</span>':'');
+    $('#nowPlanned').textContent=fmt(planned(r));
+    $('#nowState').textContent=T.running?'en curso':'en pausa';
+    $('#clock').textContent=fmt(elapsed());
+  }else{
+    var all=S.rows.every(function(x){return x.done;});
+    lbl.textContent=all?'🎉 Debate completado · revisa las medias y exportaa el acta':'Pulsa ▶ o «Siguiente fase» para comenzar';
+    $('#nowPlanned').textContent='–';
+    $('#nowState').textContent=all?'todas las intervenciones realizadas':'sin turno activo';
+    $('#clock').textContent='0:00';$('#clock').classList.remove('over','over2');
+    $('#turnBar').style.width='0%';$('#turnBarWrap').classList.remove('over','over2');
+  }
+  $('#pauseBtn').disabled=!r;
+  $('#pauseBtn').textContent=r&&T.running?'⏸ Pausar':'▶ Reanudar';
+  $('#finishBtn').disabled=!r;
+}
+function renderControls(){
+  $('#tFecha').value=S.fecha;$('#tTema').value=S.tema;
+  $$('#segA button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===S.sizeA));});
+  $$('#segB button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===S.sizeB));});
+  $('#minExp').value=String(S.minExp);$('#minRep').value=String(S.minRep);$('#minCon').value=String(S.minCon);
+  var sb=$('#soundBtn');sb.setAttribute('aria-pressed',String(S.sound));sb.textContent=S.sound?'🔔 Sonido':'🔕 Silencio';
+}
+function renderAll(){renderControls();renderTable();updateSummary();updateStatus();}
+
+/* ================= EVENTOS DEL PANEL ================= */
+$('#tFecha').addEventListener('change',function(){S.fecha=this.value;saveSoon();});
+$('#tTema').addEventListener('input',function(){S.tema=this.value;saveSoon();});
+function segHandler(team){
+  return function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    var v=+b.dataset.v,key=team==='A'?'sizeA':'sizeB';
+    if(S[key]===v)return;
+    stopKeep();S[key]=v;
+    var map={};S.rows.forEach(function(r){map[r.id]=r;});
+    S.rows=buildRows(S.sizeA,S.sizeB).map(function(r){return map[r.id]||r;});
+    renderAll();save();
+    toast('Turnos reajustados: '+S.sizeA+' vs '+S.sizeB+' · datos conservados');
+  };
+}
+$('#segA').addEventListener('click',segHandler('A'));
+$('#segB').addEventListener('click',segHandler('B'));
+[['minExp','minExp'],['minRep','minRep'],['minCon','minCon']].forEach(function(p){
+  $('#'+p[0]).addEventListener('change',function(){
+    S[p[1]]=+this.value;
+    $$('#tBody tr').forEach(function(tr){var r=find(tr.dataset.id);if(r)tr.querySelector('.c-plan').textContent=fmt(planned(r));});
+    if(T.id){var r=find(T.id),e=elapsed(),pl=planned(r);T.d1=e>=pl;T.d2=e>=pl+60;}
+    updateStatus();save();
+  });
+});
+$('#soundBtn').addEventListener('click',function(){
+  S.sound=!S.sound;renderControls();save();
+  if(S.sound)bell(1);
+  toast(S.sound?'🔔 Aviso sonoro activado':'🔕 Aviso sonoro silenciado');
+});
+$('#pauseBtn').addEventListener('click',function(){if(T.id){T.running?pauseTimer():resumeTimer();}});
+$('#finishBtn').addEventListener('click',function(){if(T.id)finishRow(T.id,false);});
+$('#nextBtn').addEventListener('click',nextRow);
+$('#printBtn').addEventListener('click',function(){window.print();});
+$('#resetBtn').addEventListener('click',function(){
+  if(!window.confirm('¿Reiniciar el panel? Se borrarán nombres, marcas, tiempos y notas de este debate.'))return;
+  stopKeep();S=defaultState(false);wasAll=false;renderAll();save();
+  toast('↺ Panel reiniciado en blanco');
+});
+$('#csvBtn').addEventListener('click',function(){
+  if(T.id)pauseTimer();
+  var L=[];
+  L.push(['ACTA DE DEBATE · Debatir para pensar · Psicología · 2.º Bachillerato']);
+  L.push(['FECHA',S.fecha]);L.push(['TEMA',S.tema]);
+  L.push(['EQUIPOS','Enfoque A: '+S.sizeA+' portavoces','Enfoque B: '+S.sizeB+' portavoces']);
+  L.push([]);
+  L.push(['Nº','Equipo','Fase','Integrante','Realizada','Tiempo previsto','Tiempo real','Nota']);
+  S.rows.forEach(function(r,i){
+    L.push([i+1,teamName(r.team),kindLabel(r),r.name,r.done?'SÍ':'NO',fmt(planned(r)),fmt(r.actual),r.nota==null?'':String(r.nota).replace('.',',')]);
+  });
+  L.push([]);
+  L.push(['MEDIA GRUPO','Enfoque A',fmtMedia(media('A'))]);
+  L.push(['MEDIA GRUPO','Enfoque B',fmtMedia(media('B'))]);
+  L.push(['TIEMPO TOTAL',fmt(totalActual())]);
+  var csv='\uFEFF'+L.map(function(row){return row.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
+  try{
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='acta-debate-'+(S.fecha||'sin-fecha')+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+    toast('⬇️ Acta exportada como CSV (compatible con Excel)');
+  }catch(e){toast('No se pudo exportar el CSV en este navegador');}
+});
+/* delegación tabla */
+$('#tBody').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-act]');if(!b)return;
+  var id=b.closest('tr').dataset.id;
+  if(b.dataset.act==='toggle')toggleRow(id);
+  else if(b.dataset.act==='finish')finishRow(id,false);
+});
+$('#tBody').addEventListener('input',function(ev){
+  var f=ev.target.dataset.f;if(f!=='name')return;
+  var r=find(ev.target.closest('tr').dataset.id);if(!r)return;
+  r.name=ev.target.value;updateDatalists();
+  if(T.id===r.id)updateStatus();
+  saveSoon();
+});
+$('#tBody').addEventListener('change',function(ev){
+  var f=ev.target.dataset.f;if(!f||f==='name')return;
+  var tr=ev.target.closest('tr'),r=find(tr.dataset.id);if(!r)return;
+  if(f==='done'){r.done=ev.target.checked;updateRowEl(r.id);updateSummary();updateStatus();save();}
+  else if(f==='nota'){
+    var v=parseFloat(String(ev.target.value).replace(',','.'));
+    if(ev.target.value===''||isNaN(v)){r.nota=null;ev.target.value='';}
+    else{r.nota=Math.min(10,Math.max(0,Math.round(v*10)/10));ev.target.value=r.nota;}
+    updateSummary();save();
+  }
+  else if(f==='actual'){
+    if(T.id===r.id)return;
+    r.actual=parseTime(ev.target.value);ev.target.value=fmt(r.actual);
+    updateSummary();save();
+  }
+});
+$('#dots').addEventListener('click',function(ev){
+  var d=ev.target.closest('.dot');if(!d)return;
+  var tr=$('#tBody tr[data-id="'+d.dataset.id+'"]');
+  if(tr){tr.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});
+    tr.style.transition='background .3s';var old=tr.style.background;
+    tr.style.background='rgba(245,165,36,.22)';
+    setTimeout(function(){tr.style.background=old;},700);}
+});
+setInterval(tick,200);
+renderAll();
+
+/* ================= NAV ACTIVA + REVEAL + PARALLAX ================= */
+var links=$$('#navlinks a');
+var secMap={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var el=document.getElementById(id);if(el)secMap[id]=a;});
+if('IntersectionObserver' in window){
+  var navObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){a.classList.remove('active');});
+        var a=secMap[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'});}
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  Object.keys(secMap).forEach(function(id){navObs.observe(document.getElementById(id));});
+  var rvObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');rvObs.unobserve(e.target);}});
+  },{threshold:.1});
+  $$('.rv').forEach(function(el){rvObs.observe(el);});
+}else{
+  $$('.rv').forEach(function(el){el.classList.add('on');});
+}
+if(!RM){
+  var orbs=$$('.orb'),ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){
+      var y=window.scrollY;
+      if(y<window.innerHeight*1.2){orbs.forEach(function(o,i){o.style.marginTop=(y*(0.08+i*0.05))+'px';});}
+      ticking=false;
+    });
+  },{passive:true});
+}
+window.addEventListener('beforeunload',save);
+})();
+</script>
+</body>
+</html>
+
